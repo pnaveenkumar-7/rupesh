@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: aegis-backend:latest
+    container_name: aegis_backend
+    ports:
+      - "8080:8080"
+      - "4455:4455"
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_DATABASE=network_security_db
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=root
+    restart: unless-stopped
+    networks:
+      - aegis_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: aegis-frontend:latest
+    container_name: aegis_frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - aegis_net
+
+networks:
+  aegis_net:
+    driver: bridge
